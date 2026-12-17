@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Башня «Торнадо» — интерактивная презентация</title>
+<meta name="description" content="Бизнес-центр «Торнадо» в г. Москве — интерактивная презентация с 3D-моделью здания в браузере.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+<script type="importmap">
+{ "imports": { "three": "./assets/vendor/three.module.js" } }
+</script>
+</head>
+<body>
+
+<!-- ───────────────────────── loading / fallback ───────────────────────── -->
+<div class="boot" id="boot">
+  <div class="boot-inner">
+    <div class="boot-mark">PLH<span>10/2026</span></div>
+    <div class="boot-title">Башня «Торнадо»</div>
+    <div class="boot-sub" id="bootMsg">Загрузка модели…</div>
+    <div class="boot-bar"><i id="bootBar"></i></div>
+    <div class="boot-pct mono" id="bootPct">0 %</div>
+    <div class="boot-err" id="bootErr" hidden>
+      <p>Не удалось загрузить <b>model.bin</b> напрямую.</p>
+      <p class="dim">Браузер блокирует чтение файлов при открытии через <span class="mono">file://</span>.</p>
+      <p>Запустите <b>«Открыть презентацию.bat»</b> — он поднимет локальный сервер и откроет презентацию.<br>
+      Либо выберите файл вручную:</p>
+      <label class="boot-file">Выбрать model.bin<input type="file" id="bootFile" accept=".bin"></label>
+    </div>
+  </div>
+</div>
+
+<!-- ───────────────────────── deck ───────────────────────── -->
+<main class="deck" id="deck">
+
+  <!-- 01 · ТИТУЛ -->
+  <section class="slide slide--hero" data-slide="0" data-title="Титул">
+    <div class="stage" data-stage="hero"></div>
+    <div class="hero-veil"></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">PLH</span>
+        <span class="brand-txt">10/2026&nbsp;·&nbsp;КР</span>
+      </div>
+      <div class="topbar-meta mono">СУЗ-23-1&nbsp;&nbsp;/&nbsp;&nbsp;ИРКУТСК, 2026</div>
+    </header>
+
+    <div class="hero-copy">
+      <div class="eyebrow"><i></i>Бизнес-центр · г. Москва</div>
+      <h1>БАШНЯ<br>ТОРНАДО</h1>
+      <p class="hero-lead">
+        Гиперболоидная решётчатая оболочка,<br>
+        33 надземных этажа, высота <span class="mono">+128.000</span>
+      </p>
+      <div class="chips">
+        <span class="chip">Revit 2025</span>
+        <span class="chip">8 244 элемента</span>
+        <span class="chip">Autodesk Revit 25.1</span>
+      </div>
+    </div>
+
+    <footer class="hero-foot">
+      <div class="hero-foot-l">
+        <b>Интерактивная презентация</b>
+        <span class="dim">модель Revit отрисована в реальном времени</span>
+      </div>
+      <div class="hero-foot-r mono">
+        <span class="key">→</span> далее
+      </div>
+    </footer>
+  </section>
+
+  <!-- 02 · КОНЦЕПЦИЯ -->
+  <section class="slide slide--form" data-slide="1" data-title="Концепция">
+    <header class="slide-head">
+      <span class="mono dim">02 / 11</span>
+      <span class="mono dim">Формообразование</span>
+    </header>
+
+    <div class="form-grid">
+      <div class="form-intro">
+        <h2 class="form-title">Гиперболоид<br>вращения</h2>
+        <p class="body">
+          Прямые стальные стержни, развёрнутые вокруг вертикальной оси, образуют
+          двояко-криволинейную решётчатую оболочку. Такая поверхность работает как
+          пространственный каркас: при минимальной массе стали воспринимает
+          вертикальные и горизонтальные нагрузки.
+        </p>
+        <div class="form-dia">
+          <div><span class="mono accent">Ø 55,5</span> основание</div>
+          <div><span class="mono accent">Ø 41,8</span> горловина</div>
+          <div><span class="mono accent">Ø 53,7</span> покрытие</div>
+        </div>
+      </div>
+
+      <ol class="form-steps">
+        <li class="fstep">
+          <span class="fnum mono">01</span>
+          <img src="assets/form_1.png" alt="Цилиндр">
+          <b>Цилиндр</b><em>исходный объём</em>
+        </li>
+        <li class="fstep">
+          <span class="fnum mono">02</span>
+          <img src="assets/form_2.png" alt="Стержневой цилиндр">
+          <b>Стержневой цилиндр</b><em>вертикальные стойки</em>
+        </li>
+        <li class="fstep">
+          <span class="fnum mono">03</span>
+          <img src="assets/form_3.png" alt="Вращение цилиндра">
+          <b>Вращение цилиндра</b><em>наклон стержней</em>
+        </li>
+        <li class="fstep fstep--live">
+          <span class="fnum mono">04</span>
+          <div class="fstep-media">
+            <canvas id="formAnim" width="590" height="1405" aria-label="Анимация: прямые стержни закручиваются в гиперболоид"></canvas>
+          </div>
+          <b>Гиперболоид вращения</b><em>решётчатая оболочка · в движении</em>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 03 · ГЕОМЕТРИЯ -->
+  <section class="slide slide--geo" data-slide="2" data-title="Геометрия">
+    <header class="slide-head">
+      <span class="mono dim">03 / 11</span>
+      <span class="mono dim">Габариты и этажность</span>
+    </header>
+
+    <div class="geo-grid">
+      <div class="geo-figures">
+        <div class="figures">
+          <div class="fig"><b>33</b><span>надземных<br>этажа</span></div>
+          <div class="fig"><b>38</b><span>уровней<br>в модели</span></div>
+          <div class="fig"><b>4,00</b><span>шаг этажа,<br>метров</span></div>
+          <div class="fig"><b>+128.000</b><span>отметка<br>покрытия</span></div>
+          <div class="fig"><b>8 244</b><span>элемента<br>в модели</span></div>
+          <div class="fig"><b>19</b><span>листов<br>АР 8 · КР 11</span></div>
+        </div>
+        <div class="diams">
+          <div><span class="mono accent">Ø 55,5</span> в основании</div>
+          <div><span class="mono accent">Ø 41,8</span> в горловине</div>
+          <div><span class="mono accent">Ø 53,7</span> у покрытия</div>
+        </div>
+      </div>
+
+      <figure class="geo-figure">
+        <div class="profile-wrap">
+          <img id="geoSec" src="assets/section.png"
+               alt="Разрез 1-1 по башне: отметки, диски перекрытий и стены ядра">
+        </div>
+        <figcaption class="mono dim">Разрез 1-1 · лист АР, комплект PLH-10/2026</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 04 · 3D МОДЕЛЬ -->
+  <section class="slide slide--viewer" data-slide="3" data-title="3D-модель">
+    <div class="stage stage--live" data-stage="3d"></div>
+
+    <header class="slide-head slide-head--over">
+      <span class="mono dim">04 / 11</span>
+      <span class="mono dim">3D-модель · интерактив</span>
+    </header>
+
+    <aside class="panel panel--layers">
+      <div class="panel-head">
+        <span>Слои модели</span>
+        <span class="mono dim" id="visCount">—</span>
+      </div>
+      <ul class="layer-list" id="layerList"></ul>
+        <div class="layer-sep"></div>
+        <div class="layer-row layer-row--static">
+          <span class="swatch swatch--grid"></span>
+          <span class="layer-name">Разбивочные оси</span>
+          <span class="cnt">выкл.</span>
+        </div>
+      <p class="hint-sm" id="gridHint">Разбивочные оси не показываются.</p>
+    </aside>
+
+    <aside class="panel panel--tools">
+      <div class="panel-head"><span>Этаж</span><span class="mono dim" id="storeyLabel">все</span></div>
+      <input type="range" id="storeyRange" class="range" min="0" max="37" value="37" step="1">
+      <div class="tool-row">
+        <button class="mini" id="storeyAll">Все этажи</button>
+        <button class="mini" id="storeyOnly">Разрез по этажу</button>
+      </div>
+
+      <div class="panel-head"><span>Разрез</span><span class="mono dim" id="cutLabel">—</span></div>
+      <input type="range" id="cutRange" class="range" min="0" max="100" value="100" step="1">
+
+      <div class="panel-head"><span>Взрыв-схема</span><span class="mono dim" id="explodeLabel">0</span></div>
+      <input type="range" id="explodeRange" class="range" min="0" max="100" value="0" step="1">
+
+      <div class="tool-row tool-row--wrap">
+        <button class="mini" id="btnRotate" aria-pressed="true">Автоповорот</button>
+        <button class="mini" id="btnReset">Сброс</button>
+      </div>
+    </aside>
+
+    <div class="viewbar" id="viewbar">
+      <button data-view="iso" class="on">Изометрия</button>
+      <button data-view="front">Фасад</button>
+      <button data-view="top">Сверху</button>
+      <button data-view="closeup">Фрагмент</button>
+      <span class="viewbar-sep"></span>
+      <button data-view="bottom">План</button>
+    </div>
+
+    <div class="info-card" id="infoCard" hidden>
+      <button class="info-close" id="infoClose">×</button>
+      <div class="info-type mono" id="infoType">—</div>
+      <div class="info-name" id="infoName">—</div>
+      <dl class="info-meta">
+        <div><dt>Уровень</dt><dd id="infoStorey">—</dd></div>
+        <div><dt>Габарит</dt><dd id="infoSize">—</dd></div>
+        <div><dt>GUID</dt><dd id="infoGuid" class="mono">—</dd></div>
+      </dl>
+    </div>
+
+    <div class="viewer-hint mono dim">
+      ЛКМ — вращение · колесо — зум · ПКМ — панорама · клик по элементу — свойства
+    </div>
+  </section>
+
+
+  <!-- 05 · АРМИРОВАНИЕ -->
+  <section class="slide slide--rebar" data-slide="4" data-title="Армирование">
+    <div class="stage stage--live" data-stage="rebar"></div>
+
+    <header class="slide-head slide-head--over">
+      <span class="mono dim">05 / 11</span>
+      <span class="mono dim">Армирование · 1–2 уровень</span>
+    </header>
+
+    <div class="rebar-copy">
+      <span class="eyebrow"><i></i>Монолитный железобетон</span>
+      <h2 id="rebarTitle">Армирование<br>1–2 уровня</h2>
+      <p class="body" id="rebarBody">
+        Стены ядра прозрачные, перекрытия и лестницы скрыты. В кадре — арматура
+        стен ядра и армирование по площади на отметках 0,000 … +8,000.
+        Модель вращается вокруг оси башни.
+      </p>
+      <div class="rebar-facts">
+        <div><b>3 857</b><span>стержней и сеток<br>в модели</span></div>
+        <div><b>38</b><span>уровней<br>армирования</span></div>
+        <div><b>30 мм</b><span>защитный слой<br>стен ядра</span></div>
+      </div>
+
+      <div class="rebar-tabs" role="tablist" aria-label="Что показать на модели">
+        <button class="rebar-tab is-on" data-view="0" role="tab" aria-selected="true">
+          <b>1–2</b><span>этажи</span>
+        </button>
+        <button class="rebar-tab" data-view="1" role="tab" aria-selected="false">
+          <b>−1</b><span>этаж · фундамент</span>
+        </button>
+      </div>
+
+      <p class="rebar-hint" id="rebarHint">Видимая полоса ограничена отметками 0,000 … +8,000</p>
+    </div>
+
+    <div class="rebar-legend">
+      <span class="mono">АРМИРОВАНИЕ</span>
+      <span class="mono dim">ВКЛАДКИ · СМЕНА ВИДА</span>
+    </div>
+  </section>
+  <!-- 06 · КОНСТРУКТИВ -->
+  <section class="slide slide--struct" data-slide="5" data-title="Конструктив">
+    <header class="slide-head">
+      <span class="mono dim">06 / 11</span>
+      <span class="mono dim">Конструктивная схема</span>
+    </header>
+
+    <div class="struct-grid">
+      <div class="struct-left">
+        <h2>Стальной<br>структурный каркас</h2>
+        <p class="body">
+          Пространственная решётка оболочки опирается на монолитное ядро жёсткости
+          и круглые монолитные перекрытия. Узлы решётки — фланцевые соединения
+          на болтах <span class="mono">М20 / М27</span> с заводскими сварными швами
+          <span class="mono nowrap">kf&nbsp;=&nbsp;16…40&nbsp;мм</span>.
+        </p>
+        <ul class="bullets">
+          <li><b>Оболочка</b> — трубчатые стержни, двоякая решётка «ромб»</li>
+          <li><b>Перекрытия</b> — монолитная плита, балки Б1…Б17 по радиальной схеме</li>
+          <li><b>Ядро жёсткости</b> — монолитные стены, армирование A500C</li>
+          <li><b>Фундамент</b> — свайное поле, ростверк, бетон B30 W4 F100</li>
+        </ul>
+      </div>
+
+      <div class="struct-right">
+        <div class="panel-head panel-head--plain">
+          <span>Состав каркаса по категориям</span>
+          <span class="mono dim">элементов</span>
+        </div>
+        <div class="bars" id="bars"></div>
+
+        <div class="mat-row">
+          <div><b class="mono">6 088,69</b><span>м³ бетона B30 W4 F100</span></div>
+          <div><b class="mono">2 739,83</b><span>м² листовой стали</span></div>
+          <div><b class="mono">132</b><span>марша лестниц</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 · КОМПЛЕКТ АР -->
+  <section class="slide slide--sheets" data-slide="6" data-title="Комплект АР">
+    <header class="slide-head">
+      <span class="mono dim">07 / 11</span>
+      <span class="mono dim">Комплект АР · PLH-10/2026-АР</span>
+    </header>
+
+    <h2 class="sheets-title">Архитектурные решения<span class="sheets-count">5 листов</span></h2>
+
+    <div class="sheet-grid sheet-grid--ar" id="gridAR"></div>
+  </section>
+
+  <!-- 08 · КОМПЛЕКТ КР -->
+  <section class="slide slide--sheets" data-slide="7" data-title="Комплект КР">
+    <header class="slide-head">
+      <span class="mono dim">08 / 11</span>
+      <span class="mono dim">Комплект КР · PLH-10/2026-КР</span>
+    </header>
+
+    <h2 class="sheets-title">Конструктивные решения<span class="sheets-count">9 листов</span></h2>
+
+    <div class="sheet-grid sheet-grid--kr" id="gridKR"></div>
+  </section>
+
+  <!-- 07 · ВИЗУАЛИЗАЦИЯ -->
+  <section class="slide slide--viz" data-slide="8" data-title="Визуализация">
+    <header class="slide-head">
+      <span class="mono dim">09 / 11</span>
+      <span class="mono dim">Визуализация и контекст</span>
+    </header>
+
+    <div class="viz-grid">
+      <figure class="viz-main" data-zoom="assets/city_render.jpg" data-cap="Визуализация · место в застройке"
+              title="Нажмите, чтобы увеличить">
+        <img src="assets/city_render.jpg" alt="Визуализация башни в городской среде">
+        <figcaption class="mono dim">Визуализация · место в застройке</figcaption>
+      </figure>
+      <figure class="viz-axon" data-zoom="assets/context.jpg" data-cap="Аксонометрия в застройке"
+              title="Нажмите, чтобы увеличить">
+        <img src="assets/context.jpg" alt="Аксонометрия башни в застройке">
+        <figcaption class="mono dim">Аксонометрия в застройке</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 08 · ВИДЕОВИЗУАЛИЗАЦИЯ -->
+  <section class="slide slide--video" data-slide="9" data-title="Видео">
+    <header class="slide-head">
+      <span class="mono dim">10 / 11</span>
+      <span class="mono dim">Видеовизуализация</span>
+    </header>
+
+    <h2 class="video-title">Видеовизуализация</h2>
+
+    <figure class="video-figure">
+      <div class="video-wrap" id="videoWrap">
+        <video id="vizVideo" controls playsinline muted preload="metadata" hidden></video>
+        <div class="video-empty" id="videoEmpty">
+          <div class="ve-ico">
+            <svg width="16" height="18" viewBox="0 0 16 18" fill="none"><path d="M15 8.13 1.5.35A1 1 0 0 0 0 1.22v15.56a1 1 0 0 0 1.5.87L15 9.87a1 1 0 0 0 0-1.74Z" fill="currentColor"/></svg>
+          </div>
+          <b>Видео появится здесь</b>
+          <span>Положите ролик в папку <code>assets/video/</code> под именем <code>vizualizaciya.mp4</code> —
+          он подхватится автоматически.</span>
+        </div>
+      </div>
+      <figcaption class="video-cap">
+        <span>Видеовизуализация проекта</span>
+        <span class="mono">16:9 · MP4</span>
+      </figcaption>
+    </figure>
+
+  </section>
+
+  <!-- 09 · ФИНАЛ -->
+  <section class="slide slide--end" data-slide="10" data-title="Сведения">
+    <div class="stage" data-stage="end"></div>
+    <header class="slide-head slide-head--over">
+      <span class="mono dim">11 / 11</span>
+      <span class="mono dim">Сведения о проекте</span>
+    </header>
+
+    <div class="end-grid">
+      <div class="end-left">
+        <h2 class="end-h">Сведения<br>о проекте</h2>
+        <dl class="spec">
+          <div><dt>Наименование</dt><dd>Бизнес-центр «Торнадо»</dd></div>
+          <div><dt>Адрес</dt><dd>г. Москва</dd></div>
+          <div><dt>Шифр</dt><dd class="mono">PLH-10/2026</dd></div>
+          <div><dt>Разделы</dt><dd>КР · АР · КЖ · КМ</dd></div>
+          <div><dt>Исполнитель</dt><dd>Артемьев, гр. СУЗ-23-1</dd></div>
+          <div><dt>Руководитель</dt><dd>Подшивалова К. А.</dd></div>
+          <div><dt>Модель</dt><dd class="mono">Revit 2025 · 123,4 МБ</dd></div>
+        </dl>
+        <div class="end-thanks">Спасибо<br>за внимание</div>
+        <p class="end-note">Модель Revit 2025 отрисована в браузере целиком: 8 244 элемента,
+        38 уровней, вся геометрия проекта.</p>
+      </div>
+    </div>
+
+  </section>
+</main>
+
+<!-- ───────────────────────── chrome ───────────────────────── -->
+<div class="progress"><i id="progressBar"></i></div>
+
+<nav class="dots" id="dots" aria-label="Слайды"></nav>
+
+<div class="hud mono">
+  <span id="hudNum">01</span><span class="dim">/ <span id="hudTotal">11</span></span>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <img id="lightboxImg" alt="">
+  <div class="lightbox-cap mono dim" id="lightboxCap"></div>
+  <button class="lightbox-close" id="lightboxClose">×</button>
+</div>
+
+<script type="module" src="assets/app.js"></script>
+  <script type="module" src="assets/form.js"></script>
+</body>
+</html>

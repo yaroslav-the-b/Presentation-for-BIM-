@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head><meta charset="utf-8"><title>form</title>
+<style>html,body{margin:0;background:transparent;overflow:hidden}canvas{display:block}</style></head>
+<body>
+<!-- Служебный генератор кадров формообразования для слайда 02.
+     ?step=1..4, ?theta=градусы. Рендерится оффскрин в PNG (см. README). -->
+<script type="module">
+import * as THREE from './assets/vendor/three.module.js';
+const q = new URLSearchParams(location.search);
+const step = Number(q.get('step') || 1), THETA = Number(q.get('theta') || 0);
+const W = 1200, H = 1600;
+const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+r.setPixelRatio(1); r.setSize(W, H);
+r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.0;
+document.body.appendChild(r.domElement);
+const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(23, W / H, 1, 6000);
+cam.position.set(196, 108, 300); cam.lookAt(0, 2, 0);
+const A = '#446b96', B = '#2b4f7c', HGT = 132, R = 27;
+const mS = c => new THREE.MeshStandardMaterial({ color: c, roughness: .38, metalness: .42 });
+const mC = op => new THREE.MeshStandardMaterial({ color: '#c2cad2', roughness: .9, metalness: .02, transparent: true, opacity: op, side: THREE.DoubleSide, depthWrite: false });
+sc.add(new THREE.HemisphereLight(0xffffff, 0xdfe6ec, 1.05));
+const k1 = new THREE.DirectionalLight(0xffffff, 2.05); k1.position.set(-170, 250, 210); sc.add(k1);
+const k2 = new THREE.DirectionalLight(0xeaf1f7, .9); k2.position.set(210, 40, -90); sc.add(k2);
+const k3 = new THREE.DirectionalLight(0xffffff, .55); k3.position.set(40, -190, -150); sc.add(k3);
+const g = new THREE.Group(); sc.add(g);
+const sa = mS(A), sb = mS(B);
+
+/* прямой стержень между двумя точками окружностей — из них и строится гиперболоид */
+function bar(a0, theta, r0, mat) {
+  const p0 = new THREE.Vector3(Math.cos(a0) * R, -HGT / 2, Math.sin(a0) * R);
+  const p1 = new THREE.Vector3(Math.cos(a0 + theta) * R, HGT / 2, Math.sin(a0 + theta) * R);
+  const d = new THREE.Vector3().subVectors(p1, p0), len = d.length();
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r0, r0, len, 7, 1), mat);
+  m.position.copy(p0).addScaledVector(d, .5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+  return m;
+}
+function ring(y, tr, mat) {
+  const pts = [];
+  for (let i = 0; i <= 96; i++) { const a = i / 96 * Math.PI * 2; pts.push(new THREE.Vector3(Math.cos(a) * R, y, Math.sin(a) * R)); }
+  return new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 180, tr, 8, true), mat);
+}
+
+if (step === 1) {
+  g.add(new THREE.Mesh(new THREE.CylinderGeometry(R, R, HGT, 128, 1, true), mC(.34)));
+  const cap = new THREE.CircleGeometry(R, 128);
+  const t = new THREE.Mesh(cap, mC(.55)); t.rotation.x = -Math.PI / 2; t.position.y = HGT / 2; g.add(t);
+  const b = new THREE.Mesh(cap, mC(.55)); b.rotation.x = Math.PI / 2; b.position.y = -HGT / 2; g.add(b);
+  g.add(ring(-HGT / 2, .7, mS('#93a6b8'))); g.add(ring(HGT / 2, .7, mS('#93a6b8')));
+} else {
+  const n = step === 2 ? 24 : step === 3 ? 16 : 30;
+  const theta = step === 2 ? 0 : (THETA || 106) * Math.PI / 180;
+  for (let f = 0; f < 2; f++) for (let i = 0; i < n; i++) {
+    const a = i / n * Math.PI * 2, th = (f ? 1 : -1) * theta;
+    g.add(bar(a, th, step === 4 ? .5 : .62, (i % 2 ? sa : sb)));
+  }
+  g.add(ring(-HGT / 2, 1.0, sb)); g.add(ring(HGT / 2, 1.0, sb));
+  if (step >= 3) {
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(R * .999, R * .999, 1.6, 96), mC(.9));
+    cap.position.y = HGT / 2 + .8; g.add(cap);
+  }
+  if (step === 2) g.add(new THREE.Mesh(new THREE.CylinderGeometry(R, R, HGT, 96, 1, true), mC(.10)));
+}
+r.render(sc, cam);
+window.__done = true;
+</script></body></html>
